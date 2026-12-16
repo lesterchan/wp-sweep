@@ -3,7 +3,7 @@ Contributors: GamerZ
 Donate link: https://lesterchan.net/site/donation/  
 Tags: sweep, cleanup, optimize, database, revisions  
 Requires at least: 6.8  
-Tested up to: 7.1  
+Tested up to: 7.2  
 Stable tag: 2.0.1  
 Requires PHP: 8.2  
 License: GPLv2 or later  
