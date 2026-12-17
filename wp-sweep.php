@@ -2,7 +2,7 @@
 /**
  * Plugin Name: WP-Sweep
  * Plugin URI: https://lesterchan.net/portfolio/programming/php/
- * Description: WP-Sweep allows you to clean up unused, orphaned and duplicated data in your WordPress. It cleans up revisions, auto drafts, unapproved comments, spam comments, trashed comments, orphan post meta, orphan comment meta, orphan user meta, orphan term relationships, unused terms, duplicated post meta, duplicated comment meta, duplicated user meta and transient options. It also optimizes your database tables.
+ * Description: WP-Sweep cleans up unused, orphaned and duplicated data in your WordPress site and optimizes your database tables.
  * Version: 2.0.1
  * Requires at least: 6.8
  * Requires PHP: 8.2

@@ -1,6 +1,6 @@
 {
 	"name": "lesterchan/wp-sweep",
-	"description": "WP-Sweep allows you to clean up unused, orphaned and duplicated data in your WordPress. It cleans up revisions, auto drafts, unapproved comments, spam comments, trashed comments, orphan post meta, orphan comment meta, orphan user meta, orphan term relationships, unused terms, duplicated post meta, duplicated comment meta, duplicated user meta and transient options. It also optimizes your database tables.",
+	"description": "WP-Sweep cleans up unused, orphaned and duplicated data in your WordPress site and optimizes your database tables.",
 	"type": "wordpress-plugin",
 	"homepage": "https://wordpress.org/plugins/wp-sweep/",
 	"license": "GPL-2.0-or-later",
