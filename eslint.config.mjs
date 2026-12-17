@@ -11,7 +11,9 @@ import globals from 'globals';
 
 export default [
 	{
-		ignores: [ '**/node_modules/**', '**/vendor/**', '**/*.min.js' ],
+		// A local e2e run leaves Playwright's minified traces in artifacts/;
+		// CI never has them, so linting them fails only on the machine that ran it.
+		ignores: [ '**/node_modules/**', '**/vendor/**', '**/*.min.js', '**/artifacts/**' ],
 	},
 	...wordpress.configs[ 'recommended-with-formatting' ],
 	{
