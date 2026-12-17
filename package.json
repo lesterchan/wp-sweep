@@ -14,7 +14,7 @@
 	},
 	"devDependencies": {
 		"@playwright/test": "^1.62.1",
-		"@wordpress/e2e-test-utils-playwright": "^1.52.0",
+		"@wordpress/e2e-test-utils-playwright": "^3.5.1",
 		"@wordpress/eslint-plugin": "^25.7.0",
 		"eslint": "^9.39.0",
 		"globals": "^16.0.0",
