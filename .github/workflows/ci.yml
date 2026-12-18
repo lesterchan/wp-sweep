@@ -172,16 +172,16 @@ jobs:
         env:
           WP_ENV_PHP_VERSION: ${{ matrix.php }}
           WP_ENV_CORE: ${{ matrix.wordpress == 'latest' && 'WordPress/WordPress' || format('WordPress/WordPress#{0}', matrix.wordpress) }}
-        run: npx --yes @wordpress/env start
+        run: npx --yes @wordpress/env start --config=.wp-env.tests.json
 
       - name: Install dev dependencies
         run: |
-          npx --yes @wordpress/env run tests-cli --env-cwd=wp-content/plugins/wp-sweep \
+          npx --yes @wordpress/env run cli --config=.wp-env.tests.json --env-cwd=wp-content/plugins/wp-sweep \
             composer install --no-interaction --no-progress
 
       # The multisite config sets WP_MULTISITE for the WordPress test bootstrap,
       # so the mode is chosen by the config file rather than by the environment.
       - name: Run PHPUnit
         run: |
-          npx --yes @wordpress/env run tests-cli --env-cwd=wp-content/plugins/wp-sweep \
+          npx --yes @wordpress/env run cli --config=.wp-env.tests.json --env-cwd=wp-content/plugins/wp-sweep \
             vendor/bin/phpunit -c ${{ matrix.multisite && 'phpunit-multisite.xml.dist' || 'phpunit.xml.dist' }}

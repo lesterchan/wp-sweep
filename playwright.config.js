@@ -19,7 +19,7 @@ const { defineConfig, devices } = require( '@playwright/test' );
 
 // From .wp-env.json, so the port lives in one place. Overridable, for CI or a
 // second checkout on another pair.
-const { testsPort } = require( './.wp-env.json' );
+const { port: testsPort } = require( './.wp-env.tests.json' );
 
 const baseURL = process.env.WP_BASE_URL || `http://localhost:${ testsPort }`;
 

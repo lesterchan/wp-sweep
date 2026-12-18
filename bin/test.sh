@@ -21,12 +21,12 @@ CWD=wp-content/plugins/$SLUG
 cd "$(dirname "$0")/.."
 
 echo "==> Starting wp-env (PHP ${WP_ENV_PHP_VERSION:-default}, core ${WP_ENV_CORE:-default})"
-npx --yes @wordpress/env start
+npx --yes @wordpress/env start --config=.wp-env.tests.json
 
 echo "==> Installing dev dependencies inside the tests container"
-npx --yes @wordpress/env run tests-cli --env-cwd="$CWD" \
+npx --yes @wordpress/env run cli --config=.wp-env.tests.json --env-cwd="$CWD" \
 	composer install --no-interaction --no-progress
 
 echo "==> Running PHPUnit ($CONFIG)"
-npx --yes @wordpress/env run tests-cli --env-cwd="$CWD" \
+npx --yes @wordpress/env run cli --config=.wp-env.tests.json --env-cwd="$CWD" \
 	vendor/bin/phpunit -c "$CONFIG" "$@"

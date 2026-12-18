@@ -18,11 +18,11 @@ cd "$(dirname "$0")/.."
 # changes settings, and doing that to the environment somebody is looking at is
 # rude. The port comes from .wp-env.json, so a second checkout on other ports
 # needs no edit here.
-PORT=$(node -p "require('./.wp-env.json').testsPort")
+PORT=$(node -p "require('./.wp-env.tests.json').port")
 export WP_BASE_URL="${WP_BASE_URL:-http://localhost:${PORT}}"
 
 echo "==> Starting wp-env"
-npx --yes @wordpress/env start
+npx --yes @wordpress/env start --config=.wp-env.tests.json
 
 # wp-env installs the plugin into both environments but only activates it in the
 # development one, so the tests environment PHPUnit uses has it switched off --
@@ -35,7 +35,7 @@ npx --yes @wordpress/env start
 SLUG=$(basename "$PWD")
 
 echo "==> Activating ${SLUG} in the tests environment"
-npx --yes @wordpress/env run tests-cli wp plugin activate "$SLUG"
+npx --yes @wordpress/env run cli --config=.wp-env.tests.json wp plugin activate "$SLUG"
 
 # And a theme, for the same reason. The tests environment ships with every
 # bundled theme installed and none of them active, because PHPUnit does not
@@ -46,7 +46,7 @@ npx --yes @wordpress/env run tests-cli wp plugin activate "$SLUG"
 # A classic theme on purpose: it puts post content in one predictable
 # .entry-content rather than through a block template.
 echo "==> Activating a theme in the tests environment"
-npx --yes @wordpress/env run tests-cli wp theme activate twentytwentyone
+npx --yes @wordpress/env run cli --config=.wp-env.tests.json wp theme activate twentytwentyone
 
 # Running PHPUnit reinstalls this same database, which takes the plugin, the
 # theme and the logged-in session with it. Both steps above are therefore run
