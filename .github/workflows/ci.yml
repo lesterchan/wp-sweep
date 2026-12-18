@@ -154,9 +154,9 @@ jobs:
           - php: '8.2'
             wordpress: 'latest'
             multisite: true
-          - php: '8.5'
+          - php: '8.6'
             wordpress: 'latest'
-          - php: '8.5'
+          - php: '8.6'
             wordpress: 'latest'
             multisite: true
     steps:
