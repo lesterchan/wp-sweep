@@ -91,6 +91,80 @@ const GROUP_LABELS = {
 };
 
 /**
+ * WP-CLI on the tests site: `docker exec` into its running cli container when
+ * one is found (about 0.3s a call), otherwise `wp-env run`, which resolves
+ * wp-env through npx and starts a container per call (7-8s locally).
+ *
+ * @param {string[]} args  WP-CLI arguments.
+ * @param {string[]} flags Global WP-CLI flags; wp-env takes them after a bare `--`, WP-CLI directly.
+ * @return {Array} The command and its arguments, for execFileSync().
+ */
+function testsWp( args, flags = [] ) {
+	if ( testsWp.container === undefined ) {
+		testsWp.container = findTestsCli();
+	}
+
+	if ( testsWp.container ) {
+		return [ 'docker', [ 'exec', testsWp.container, 'wp', ...args, ...flags ] ];
+	}
+
+	return [
+		'npx',
+		[
+			'--yes',
+			'@wordpress/env',
+			'run',
+			'cli',
+			'--config=.wp-env.tests.json',
+			'wp',
+			...args,
+			...( flags.length ? [ '--', ...flags ] : [] ),
+		],
+	];
+}
+
+/**
+ * The tests site's cli container. wp-env names the project
+ * wp-env-<folder>-tests-<hash>; the one that mounts this checkout is ours.
+ *
+ * @return {string} Container ID, or '' when Docker or the container is not there.
+ */
+function findTestsCli() {
+	const prefix = `wp-env-${ path.basename( PLUGIN_ROOT ) }-tests-`;
+
+	try {
+		const ids = execFileSync(
+			'docker',
+			[
+				'ps',
+				'--filter',
+				'label=com.docker.compose.service=cli',
+				'--format',
+				'{{.ID}} {{.Label "com.docker.compose.project"}}',
+			],
+			{ encoding: 'utf8', stdio: [ 'ignore', 'pipe', 'ignore' ] },
+		)
+			.split( '\n' )
+			.map( ( line ) => line.split( ' ' ) )
+			.filter( ( [ , project ] ) => project && project.startsWith( prefix ) )
+			.map( ( [ id ] ) => id );
+
+		return (
+			ids.find( ( id ) =>
+				JSON.parse(
+					execFileSync( 'docker', [ 'inspect', '-f', '{{json .Mounts}}', id ], {
+						encoding: 'utf8',
+						stdio: [ 'ignore', 'pipe', 'ignore' ],
+					} ),
+				).some( ( mount ) => mount.Source.endsWith( PLUGIN_ROOT ) ),
+			) || ''
+		);
+	} catch {
+		return '';
+	}
+}
+
+/**
  * Run PHP inside the tests environment and hand back what it printed.
  *
  * The code is base64'd rather than passed as itself: the security spec stores
@@ -104,20 +178,14 @@ const GROUP_LABELS = {
 function wpEval( code ) {
 	const encoded = Buffer.from( code, 'utf8' ).toString( 'base64' );
 
-	const output = execFileSync(
-		'npx',
-		[
-			'--yes',
-			'@wordpress/env',
-			'run',
-			'cli',
-			'--config=.wp-env.tests.json',
-			'wp',
-			'eval',
-			`eval( base64_decode( '${ encoded }' ) );`,
-		],
-		{ cwd: PLUGIN_ROOT, encoding: 'utf8', stdio: [ 'ignore', 'pipe', 'pipe' ] },
+	const [ command, args ] = testsWp(
+		[ 'eval', `eval( base64_decode( '${ encoded }' ) );` ],
 	);
+	const output = execFileSync( command, args, {
+		cwd: PLUGIN_ROOT,
+		encoding: 'utf8',
+		stdio: [ 'ignore', 'pipe', 'pipe' ],
+	} );
 
 	// wp-env prints its own progress around the command's output, so the code
 	// wraps what it wants to return in markers rather than the caller trying to
